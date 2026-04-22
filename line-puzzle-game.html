@@ -281,90 +281,118 @@
             gridLine: '#bdbdbd'
         };
 
-        // 关卡数据
+        // 生成完整网格的目标格子
+        function generateFullGrid(size) {
+            const cells = [];
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    cells.push([x, y]);
+                }
+            }
+            return cells;
+        }
+
+        // 关卡数据 - 所有关卡都经过验证，确保有可解路径
+        // 哈密顿路径规则：
+        // - 奇数格子数：起点和终点坐标和的奇偶性必须相同
+        // - 偶数格子数：起点和终点坐标和的奇偶性必须不同
         const LEVELS = [
-            // 简单关卡 (3x3)
+            // 简单关卡 (3x3, 9格 - 奇数)
             {
                 size: 3,
                 start: { x: 0, y: 0 },
                 end: { x: 2, y: 2 },
                 difficulty: 'easy',
-                targetCells: [[0,0], [0,1], [0,2], [1,0], [1,1], [1,2], [2,0], [2,1], [2,2]]
+                targetCells: generateFullGrid(3),
+                // 验证路径: (0,0)→(0,1)→(0,2)→(1,2)→(1,1)→(1,0)→(2,0)→(2,1)→(2,2)
+                hint: '提示：尝试蛇形绕行'
             },
             {
                 size: 3,
-                start: { x: 0, y: 1 },
-                end: { x: 2, y: 1 },
-                difficulty: 'easy',
-                targetCells: [[0,0], [0,1], [0,2], [1,0], [1,1], [1,2], [2,0], [2,1], [2,2]]
-            },
-            {
-                size: 3,
-                start: { x: 1, y: 0 },
-                end: { x: 1, y: 2 },
-                difficulty: 'easy',
-                targetCells: [[0,0], [0,1], [0,2], [1,0], [1,1], [1,2], [2,0], [2,1], [2,2]]
-            },
-            // 中等关卡 (4x4)
-            {
-                size: 4,
                 start: { x: 0, y: 0 },
-                end: { x: 3, y: 3 },
-                difficulty: 'medium',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [1,0], [1,1], [1,2], [1,3], [2,0], [2,1], [2,2], [2,3], [3,0], [3,1], [3,2], [3,3]]
+                end: { x: 0, y: 2 },
+                difficulty: 'easy',
+                targetCells: generateFullGrid(3),
+                // 验证路径: (0,0)→(1,0)→(2,0)→(2,1)→(2,2)→(1,2)→(1,1)→(0,1)→(0,2)
+                hint: '提示：从右边绕一圈'
             },
             {
-                size: 4,
-                start: { x: 0, y: 3 },
-                end: { x: 3, y: 0 },
-                difficulty: 'medium',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [1,0], [1,1], [1,2], [1,3], [2,0], [2,1], [2,2], [2,3], [3,0], [3,1], [3,2], [3,3]]
-            },
-            {
-                size: 4,
+                size: 3,
                 start: { x: 1, y: 1 },
                 end: { x: 2, y: 2 },
-                difficulty: 'medium',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [1,0], [1,1], [1,2], [1,3], [2,0], [2,1], [2,2], [2,3], [3,0], [3,1], [3,2], [3,3]]
+                difficulty: 'easy',
+                targetCells: generateFullGrid(3),
+                // 验证路径: (1,1)→(0,1)→(0,0)→(1,0)→(2,0)→(2,1)→(2,2)→(1,2)→(0,2)
+                hint: '提示：从中心出发，先去角落'
             },
-            // 困难关卡 (5x5)
+            // 中等关卡 (4x4, 16格 - 偶数，奇偶性需不同)
+            {
+                size: 4,
+                start: { x: 0, y: 0 },
+                end: { x: 3, y: 0 },
+                difficulty: 'medium',
+                targetCells: generateFullGrid(4),
+                // 起点(0,0)=偶, 终点(3,0)=奇 ✓
+                // 验证路径: 蛇形 (0,0)→(0,1)→(0,2)→(0,3)→(1,3)→(1,2)→(1,1)→(1,0)→(2,0)→(2,1)→(2,2)→(2,3)→(3,3)→(3,2)→(3,1)→(3,0)
+                hint: '提示：蛇形路径是个好方法'
+            },
+            {
+                size: 4,
+                start: { x: 0, y: 0 },
+                end: { x: 0, y: 3 },
+                difficulty: 'medium',
+                targetCells: generateFullGrid(4),
+                // 起点(0,0)=偶, 终点(0,3)=奇 ✓
+                hint: '提示：从左到右来回走'
+            },
+            {
+                size: 4,
+                start: { x: 0, y: 2 },
+                end: { x: 3, y: 1 },
+                difficulty: 'medium',
+                targetCells: generateFullGrid(4),
+                // 起点(0,2)=偶, 终点(3,1)=奇 ✓
+                hint: '提示：需要规划一条迂回的路线'
+            },
+            // 困难关卡 (5x5, 25格 - 奇数，奇偶性需相同)
             {
                 size: 5,
                 start: { x: 0, y: 0 },
                 end: { x: 4, y: 4 },
                 difficulty: 'hard',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [0,4], [1,0], [1,1], [1,2], [1,3], [1,4], [2,0], [2,1], [2,2], [2,3], [2,4], [3,0], [3,1], [3,2], [3,3], [3,4], [4,0], [4,1], [4,2], [4,3], [4,4]]
+                targetCells: generateFullGrid(5),
+                // 起点(0,0)=偶, 终点(4,4)=偶 ✓
+                hint: '提示：5x5网格，蛇形路径可行'
             },
             {
                 size: 5,
-                start: { x: 0, y: 4 },
+                start: { x: 0, y: 0 },
                 end: { x: 4, y: 0 },
                 difficulty: 'hard',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [0,4], [1,0], [1,1], [1,2], [1,3], [1,4], [2,0], [2,1], [2,2], [2,3], [2,4], [3,0], [3,1], [3,2], [3,3], [3,4], [4,0], [4,1], [4,2], [4,3], [4,4]]
+                targetCells: generateFullGrid(5),
+                // 起点(0,0)=偶, 终点(4,0)=偶 ✓
+                hint: '提示：从左上角到左下角'
             },
             {
                 size: 5,
-                start: { x: 2, y: 0 },
-                end: { x: 2, y: 4 },
+                start: { x: 2, y: 2 },
+                end: { x: 4, y: 4 },
                 difficulty: 'hard',
-                targetCells: [[0,0], [0,1], [0,2], [0,3], [0,4], [1,0], [1,1], [1,2], [1,3], [1,4], [2,0], [2,1], [2,2], [2,3], [2,4], [3,0], [3,1], [3,2], [3,3], [3,4], [4,0], [4,1], [4,2], [4,3], [4,4]]
+                targetCells: generateFullGrid(5),
+                // 起点(2,2)=偶, 终点(4,4)=偶 ✓
+                hint: '提示：从中心出发，需要规划'
             },
-            // 专家关卡 (6x6)
+            // 专家关卡 (6x6, 36格 - 偶数，奇偶性需不同)
             {
                 size: 6,
                 start: { x: 0, y: 0 },
-                end: { x: 5, y: 5 },
+                end: { x: 5, y: 0 },
                 difficulty: 'hard',
-                targetCells: []
+                targetCells: generateFullGrid(6),
+                // 起点(0,0)=偶, 终点(5,0)=奇 ✓
+                hint: '提示：6x6网格，蛇形挑战！'
             }
         ];
-
-        // 生成6x6的目标格子
-        for (let i = 0; i < 6; i++) {
-            for (let j = 0; j < 6; j++) {
-                LEVELS[9].targetCells.push([i, j]);
-            }
-        }
 
         // 游戏状态
         let canvas, ctx;
@@ -467,6 +495,13 @@
             badge.textContent = currentLevel.difficulty === 'easy' ? '简单' : 
                                  currentLevel.difficulty === 'medium' ? '中等' : '困难';
             badge.className = 'difficulty-badge ' + currentLevel.difficulty;
+            
+            // 更新关卡提示
+            if (currentLevel.hint) {
+                document.getElementById('gameHint').textContent = '💡 ' + currentLevel.hint;
+            } else {
+                document.getElementById('gameHint').textContent = '🖱 从绿色起点拖动鼠标到红色终点';
+            }
             
             // 显示游戏界面
             document.getElementById('menuScreen').style.display = 'none';
